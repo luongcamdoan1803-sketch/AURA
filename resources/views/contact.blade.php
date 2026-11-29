@@ -180,17 +180,7 @@
                         </div>
                     </div>
                     <!-- Social -->
-                    <div class="contact-social">
-                        <a href="#">
-                            <i class="bi bi-facebook"></i>
-                        </a>
-                        <a href="#">
-                            <i class="bi bi-instagram"></i>
-                        </a>
-                        <a href="#">
-                            <i class="bi bi-tiktok"></i>
-                        </a>
-                    </div>
+                    
                 </div>
             </div>
             <!-- Form -->

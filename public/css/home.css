@@ -429,7 +429,14 @@ body {
     border-color: #ffffff !important;       
     transform: translateY(-3px);             
 }
-
+/* Đổi màu nút khi nhấn */
+.hero-btn:hover,
+.hero-btn:active {
+    background-color: #C5AB88 !important;
+    color: #ffffff !important;
+    border-color: #C5AB88 !important;
+    transform: translateY(-3px);
+}
 /* 10. KHỐI GIỚI THIỆU / FEATURES */
 .aura-features {
     margin-top: 20px;
