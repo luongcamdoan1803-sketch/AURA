@@ -3,12 +3,12 @@
     <div class="container d-flex justify-content-between align-items-center">
         <!-- Logo -->
         <div class="logo">
-    <a href="{{ url('/') }}" class="text-decoration-none">
-        <img src="{{ asset('images/Logo.png') }}"
-             alt="AURA FLORIST"
-             style="height: 100px; width: auto; object-fit: contain;">
-    </a>
-</div>
+            <a href="{{ url('/') }}" class="text-decoration-none">
+                <img src="{{ asset('images/Logo.png') }}"
+                     alt="AURA FLORIST"
+                     style="height: 100px; width: auto; object-fit: contain;">
+            </a>
+        </div>
         <!-- Thanh tìm kiếm -->
         <div class="w-50 mx-3">
             <form action="{{ route('shop.index') }}" method="GET" class="d-flex">
@@ -100,15 +100,15 @@
                 </li>
                 <!-- CỬA HÀNG -->
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->is('promotion*') ? 'active' : '' }}"
+                    <a class="nav-link {{ request()->routeIs('products.all', 'shop.index', 'products.show') ? 'active' : '' }}"
                         href="{{ route('products.all') }}">
                         Cửa hàng
                     </a>
                 </li>
                 <!-- DANH MỤC -->
                 <li class="nav-item dropdown aura-dropdown">
-                    <a class="nav-link dropdown-toggle
-       {{ request()->is('categories*') ? 'active' : '' }}" href="#">
+                    <a class="nav-link dropdown-toggle {{ request()->routeIs('shop.love', 'shop.birthday', 'shop.opening', 'shop.congrats', 'shop.wedding', 'shop.season') ? 'active' : '' }}"
+                        href="#">
                         Danh mục
                     </a>
                     <ul class="dropdown-menu aura-dropdown-menu">
@@ -120,27 +120,32 @@
                             </a>
                             <ul class="dropdown-menu aura-submenu-menu">
                                 <li>
-                                    <a class="dropdown-item" href="{{ route('shop.love') }}">
+                                    <a class="dropdown-item {{ request()->routeIs('shop.love') ? 'fw-bold text-dark' : '' }}"
+                                        href="{{ route('shop.love') }}">
                                         Hoa tình yêu
                                     </a>
                                 </li>
                                 <li>
-                                    <a class="dropdown-item" href="{{ route('shop.birthday') }}">
+                                    <a class="dropdown-item {{ request()->routeIs('shop.birthday') ? 'fw-bold text-dark' : '' }}"
+                                        href="{{ route('shop.birthday') }}">
                                         Hoa sinh nhật
                                     </a>
                                 </li>
                                 <li>
-                                    <a class="dropdown-item" href="{{ route('shop.opening') }}">
+                                    <a class="dropdown-item {{ request()->routeIs('shop.opening') ? 'fw-bold text-dark' : '' }}"
+                                        href="{{ route('shop.opening') }}">
                                         Hoa khai trương
                                     </a>
                                 </li>
                                 <li>
-                                    <a class="dropdown-item" href="{{ route('shop.congrats') }}">
+                                    <a class="dropdown-item {{ request()->routeIs('shop.congrats') ? 'fw-bold text-dark' : '' }}"
+                                        href="{{ route('shop.congrats') }}">
                                         Hoa Chúc mừng
                                     </a>
                                 </li>
                                 <li>
-                                    <a class="dropdown-item" href="{{ route('shop.wedding') }}">
+                                    <a class="dropdown-item {{ request()->routeIs('shop.wedding') ? 'fw-bold text-dark' : '' }}"
+                                        href="{{ route('shop.wedding') }}">
                                         Hoa cưới
                                     </a>
                                 </li>
@@ -148,7 +153,8 @@
                         </li>
                         <!-- HOA THEO MÙA -->
                         <li>
-                            <a class="dropdown-item" href="{{ route('shop.season') }}">
+                            <a class="dropdown-item {{ request()->routeIs('shop.season') ? 'fw-bold text-dark' : '' }}"
+                                href="{{ route('shop.season') }}">
                                 Hoa theo mùa
                             </a>
                         </li>
