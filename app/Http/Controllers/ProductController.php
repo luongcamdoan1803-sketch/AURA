@@ -11,6 +11,12 @@ use Illuminate\Support\Str;
 
 class ProductController extends BaseController
 {
+    // Biểu thức SQL tính giá thực tế sau khi trừ phần trăm khuyến mãi
+    private function effectivePriceSql(): string
+    {
+        return 'price * (1 - COALESCE(discount_percent, 0) / 100)';
+    }
+
     // Hàm phụ trợ dùng chung: Lọc theo danh mục, từ khóa, kiểu dáng (Bó/Hộp/Giỏ), giá và đánh giá
     private function filterProducts(Request $request, $categoryName)
     {
@@ -39,14 +45,15 @@ class ProductController extends BaseController
             $query->where('style', $request->style);
         }
 
-        // 5. Lọc theo mức giá
+        // 5. Lọc theo mức giá (tính theo giá sau khuyến mãi)
         if ($request->filled('price_range')) {
+            $effectivePrice = $this->effectivePriceSql();
             if ($request->price_range == 'under_500') {
-                $query->where('price', '<', 500000);
+                $query->whereRaw("{$effectivePrice} < ?", [500000]);
             } elseif ($request->price_range == '500_1000') {
-                $query->whereBetween('price', [500000, 1000000]);
+                $query->whereRaw("{$effectivePrice} BETWEEN ? AND ?", [500000, 1000000]);
             } elseif ($request->price_range == 'over_1000') {
-                $query->where('price', '>', 1000000);
+                $query->whereRaw("{$effectivePrice} > ?", [1000000]);
             }
         }
 
@@ -58,10 +65,12 @@ class ProductController extends BaseController
         // 7. Phân trang 12 sản phẩm và giữ nguyên các tham số lọc trên URL
         return $query->paginate(12)->withQueryString();
     }
+
     // Hàm hiển thị trang Tất cả sản phẩm kèm bộ lọc
     public function allProducts(Request $request)
     {
         $query = Product::with(['category', 'reviews']);
+        $effectivePrice = $this->effectivePriceSql();
 
         // 1. Lọc theo từ khóa tìm kiếm
         if ($request->filled('keyword')) {
@@ -79,32 +88,32 @@ class ProductController extends BaseController
             $query->where('style', $request->style);
         }
 
-        // 4. Lọc theo mức giá
+        // 4. Lọc theo mức giá (tính theo giá sau khuyến mãi)
         if ($request->filled('price_range')) {
             switch ($request->price_range) {
                 case 'under_500':
-                    $query->where('price', '<', 500000);
+                    $query->whereRaw("{$effectivePrice} < ?", [500000]);
                     break;
                 case '500_1000':
-                    $query->whereBetween('price', [500000, 1000000]);
+                    $query->whereRaw("{$effectivePrice} BETWEEN ? AND ?", [500000, 1000000]);
                     break;
                 case '1000_1500':
-                    $query->whereBetween('price', [1000000, 1500000]);
+                    $query->whereRaw("{$effectivePrice} BETWEEN ? AND ?", [1000000, 1500000]);
                     break;
                 case 'above_1500':
-                    $query->where('price', '>', 1500000);
+                    $query->whereRaw("{$effectivePrice} > ?", [1500000]);
                     break;
             }
         }
 
-        // 5. Sắp xếp (Sort)
+        // 5. Sắp xếp (Sort) - sắp xếp giá theo giá sau khuyến mãi
         if ($request->filled('sort')) {
             switch ($request->sort) {
                 case 'price_asc':
-                    $query->orderBy('price', 'asc');
+                    $query->orderByRaw("{$effectivePrice} ASC");
                     break;
                 case 'price_desc':
-                    $query->orderBy('price', 'desc');
+                    $query->orderByRaw("{$effectivePrice} DESC");
                     break;
                 case 'rating_desc':
                     $query->orderBy('rating', 'desc');
@@ -127,8 +136,8 @@ class ProductController extends BaseController
     public function index(Request $request)
     {
         $categories = Category::all();
-
         $query = Product::with(['category', 'reviews']);
+        $effectivePrice = $this->effectivePriceSql();
 
         // Tìm kiếm theo tên sản phẩm, kiểu dáng và danh mục
         if ($request->filled('keyword')) {
@@ -147,7 +156,6 @@ class ProductController extends BaseController
             });
         }
 
-
         // Lọc theo danh mục
         if ($request->filled('category_id')) {
             $query->where(
@@ -164,17 +172,14 @@ class ProductController extends BaseController
             );
         }
 
-        // Lọc theo mức giá
+        // Lọc theo mức giá (tính theo giá sau khuyến mãi)
         if ($request->filled('price_range')) {
             if ($request->price_range == 'under_500') {
-                $query->where('price', '<', 500000);
+                $query->whereRaw("{$effectivePrice} < ?", [500000]);
             } elseif ($request->price_range == '500_1000') {
-                $query->whereBetween(
-                    'price',
-                    [500000, 1000000]
-                );
+                $query->whereRaw("{$effectivePrice} BETWEEN ? AND ?", [500000, 1000000]);
             } elseif ($request->price_range == 'over_1000') {
-                $query->where('price', '>', 1000000);
+                $query->whereRaw("{$effectivePrice} > ?", [1000000]);
             }
         }
 
@@ -240,7 +245,6 @@ class ProductController extends BaseController
         return view('shop.hoa-theo-mua', compact('products'));
     }
 
-
     public function show($id)
     {
         $product = Product::with([
@@ -250,7 +254,6 @@ class ProductController extends BaseController
 
         return view('shop.detail', compact('product'));
     }
-
 
     public function getProductJson($id)
     {
@@ -265,7 +268,6 @@ class ProductController extends BaseController
         $finalPrice = $discountPercent > 0
             ? $product->price * (1 - ($discountPercent / 100))
             : $product->price;
-
 
         $reviews = $product->reviews()->with('user')->latest()->get();
 
@@ -283,7 +285,6 @@ class ProductController extends BaseController
         $averageRating = $reviews->count() > 0
             ? $reviews->avg('rating')
             : 0;
-
 
         return response()->json([
             'id' => $product->id,
