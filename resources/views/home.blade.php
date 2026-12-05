@@ -224,6 +224,119 @@
         </div>
 
 
+        <!-- 4. SẢN PHẨM KHUYẾN MÃI -->
+        <div class="aura-section-title">
+
+            <div class="aura-title-top">
+                <span></span>
+                <i class="bi bi-flower1"></i>
+                <span></span>
+            </div>
+
+            <p class="aura-title-label">
+                AURA COLLECTION
+            </p>
+
+            <h2>
+                SẢN PHẨM KHUYẾN MÃI
+            </h2>
+
+            <p class="aura-title-description">
+                Những thiết kế hoa đang có ưu đãi đặc biệt tại Aura Florist
+            </p>
+
+        </div>
+
+        <div class="row g-3 g-lg-4 mb-5">
+
+            @forelse($saleProducts as $product)
+
+                @php
+                    $finalPrice = $product->price * (1 - ($product->discount_percent / 100));
+                @endphp
+
+                <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6">
+
+                    <div class="flower-card shadow-sm">
+
+                        <div class="img-box position-relative">
+
+                            <!-- Nhãn khuyến mãi -->
+                            <div class="position-absolute top-0 end-0 m-2 z-2">
+                                <span class="badge rounded-pill shadow-sm px-2 py-1 text-white fw-bold promo-badge">
+                                    <i class="fa-solid fa-bolt me-1"></i>Khuyến mãi
+                                </span>
+                            </div>
+
+                            <img src="{{ Str::startsWith($product->image, 'http') ? $product->image : asset($product->image) }}"
+                                alt="{{ $product->name }}">
+
+                        </div>
+
+                        <div class="card-body">
+
+                            <div>
+
+                                <h5 class="flower-title" title="{{ $product->name }}">
+                                    {{ $product->name }}
+                                </h5>
+
+                                <div class="star-box">
+
+                                    <i class="fa-solid fa-star text-warning"></i>
+
+                                    {{ $product->reviews->count() > 0 ? number_format($product->reviews->avg('rating'), 1) : '0.0' }}
+
+                                    <span class="text-muted small">
+                                        ({{ $product->reviews->count() }} đánh giá)
+                                    </span>
+
+                                </div>
+
+                                <!-- Giá khuyến mãi -->
+                                <div class="flower-price-container mt-1">
+
+                                    <div class="flower-price text-danger fw-bold lh-1 mb-1">
+                                        {{ number_format($finalPrice, 0, ',', '.') }}đ
+                                    </div>
+
+                                    <div class="d-flex align-items-center gap-1" style="font-size: 0.75rem;">
+
+                                        <span class="text-decoration-line-through text-muted">
+                                            {{ number_format($product->price, 0, ',', '.') }}đ
+                                        </span>
+
+                                        <span class="text-danger fw-semibold">
+                                            -{{ $product->discount_percent }}%
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <button class="btn btn-detail mt-2 btn-quick-view" data-id="{{ $product->id }}">
+                                <i class="fa-regular fa-eye me-1"></i>
+                                Xem chi tiết
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            @empty
+
+                <div class="col-12 text-center py-4">
+                    <p class="text-muted">Hiện chưa có sản phẩm khuyến mãi.</p>
+                </div>
+
+            @endforelse
+
+        </div>
+
         <!-- 4. SẢN PHẨM MỚI -->
         <div class="aura-section-title">
 

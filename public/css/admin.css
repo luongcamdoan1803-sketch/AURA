@@ -201,7 +201,12 @@ body.admin-body td {
     border-top: 1px solid var(--aura-border);
     background-color: rgba(255, 255, 255, 0.4);
 }
-
+.admin-brand-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
 /* ==================== MAIN CONTENT & TOPBAR ==================== */
 .admin-main {
     margin-left: var(--aura-sidebar-width);

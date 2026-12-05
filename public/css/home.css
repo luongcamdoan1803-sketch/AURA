@@ -783,3 +783,7 @@ body {
         width: 35px;
     }
 }
+.promo-badge {
+    background-color: #dc3545 !important;
+    color: #fff !important;
+}

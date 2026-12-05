@@ -12,20 +12,35 @@ class HomeController extends Controller
         // 12 sản phẩm nổi bật
         $featuredProducts = Product::with('reviews')
             ->whereIn('id', [
-                1, 2, 3, 4,
-                5, 6, 7, 8,
-                25, 26, 27, 28
+                15,
+                16,
+                18,
+                19,
+                20,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28
             ])
             ->orderByRaw(
-                'FIELD(id, 1, 2, 3, 4, 5, 6, 7, 8, 25, 26, 27, 28)'
+                'FIELD(id, 15, 16, 18, 19, 20, 22, 23, 24, 25, 26, 27, 28)'
             )
             ->get();
 
         // 8 sản phẩm mới
         $newProducts = Product::with('reviews')
             ->whereIn('id', [
-                9, 10, 11, 12,
-                13, 14, 15, 16
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16
             ])
             ->orderByRaw(
                 'FIELD(id, 9, 10, 11, 12, 13, 14, 15, 16)'
@@ -35,12 +50,22 @@ class HomeController extends Controller
         // 8 sản phẩm bán chạy
         $bestSellers = Product::with('reviews')
             ->whereIn('id', [
-                17, 18, 19, 20,
-                21, 22, 23, 24
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24
             ])
             ->orderByRaw(
                 'FIELD(id, 17, 18, 19, 20, 21, 22, 23, 24)'
             )
+            ->get();
+        // Tất cả sản phẩm đang khuyến mãi
+        $saleProducts = Product::with('reviews')
+            ->where('discount_percent', '>', 0)
             ->get();
 
         // Tổng số bình luận chung của tất cả hoa
@@ -53,6 +78,7 @@ class HomeController extends Controller
             'featuredProducts',
             'newProducts',
             'bestSellers',
+            'saleProducts',
             'globalReviewCount',
             'globalAverageRating'
         ));
