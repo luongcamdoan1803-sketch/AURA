@@ -109,6 +109,11 @@
                     <i class="fa-solid fa-chart-pie"></i>
                     <span>Tổng quan & Doanh thu</span>
                 </a>
+                <a href="{{ route('admin.revenue') }}"
+                    class="admin-nav-link {{ request()->routeIs('admin.revenue') ? 'active' : '' }}">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Thống kê Doanh thu</span>
+                </a>
 
                 <span class="admin-nav-heading">Quản lý Bán hàng</span>
                 <a href="{{ route('admin.orders.index') }}"

@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Category;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -111,6 +112,160 @@ class DashboardController extends Controller
             'topProducts',
             'topCustomers',
             'recentOrders'
+        ));
+    }
+
+    /**
+     * Trang riêng: Thống kê Doanh thu bằng Biểu đồ (có chọn ngày tháng, 100% Eloquent ORM)
+     */
+    public function revenue(Request $request)
+    {
+        $fromDateInput = $request->query('from_date');
+        $toDateInput   = $request->query('to_date');
+        $fromDate      = null;
+        $toDate        = null;
+
+        try {
+            if (!empty($fromDateInput)) {
+                $fromDate      = Carbon::parse($fromDateInput)->startOfDay();
+                $fromDateInput = $fromDate->toDateString();
+            }
+        } catch (\Throwable $e) {
+            $fromDateInput = null;
+        }
+
+        try {
+            if (!empty($toDateInput)) {
+                $toDate      = Carbon::parse($toDateInput)->endOfDay();
+                $toDateInput = $toDate->toDateString();
+            }
+        } catch (\Throwable $e) {
+            $toDateInput = null;
+        }
+
+        if ($fromDate && $toDate && $fromDate->gt($toDate)) {
+            [$fromDate, $toDate]           = [$toDate->copy()->startOfDay(), $fromDate->copy()->endOfDay()];
+            [$fromDateInput, $toDateInput] = [$fromDate->toDateString(), $toDate->toDateString()];
+        }
+
+        $applyDateFilter = function ($query) use ($fromDate, $toDate) {
+            if ($fromDate) {
+                $query->where('created_at', '>=', $fromDate);
+            }
+            if ($toDate) {
+                $query->where('created_at', '<=', $toDate);
+            }
+            return $query;
+        };
+
+        $completedRevenue = $applyDateFilter(Order::where('status', 'completed'))->sum('total_price');
+        $allActiveRevenue = $applyDateFilter(Order::where('status', '!=', 'cancelled'))->sum('total_price');
+        $totalOrders      = $applyDateFilter(Order::where('status', '!=', 'cancelled'))->count();
+
+        // 1. Theo Ngày
+        $dailyOrders = $applyDateFilter(
+            Order::where('status', '!=', 'cancelled')->orderBy('created_at', 'asc')
+        )->get();
+
+        $dailyLabels   = [];
+        $dailyRevenues = [];
+        $dailyCounts   = [];
+
+        foreach ($dailyOrders->groupBy(fn ($o) => $o->created_at ? $o->created_at->format('Y-m-d') : 'unknown') as $dateKey => $ordersInDay) {
+            if ($dateKey === 'unknown') {
+                continue;
+            }
+            $dailyLabels[]   = Carbon::parse($dateKey)->format('d/m/Y');
+            $dailyRevenues[] = (float) $ordersInDay->sum('total_price');
+            $dailyCounts[]   = $ordersInDay->count();
+        }
+
+        $dailyChartData = [
+            'labels'   => $dailyLabels,
+            'revenues' => $dailyRevenues,
+            'counts'   => $dailyCounts,
+        ];
+
+        // 2. Theo Loại Sản Phẩm (Danh mục)
+        $categoryStats = Category::with(['products.orderDetails' => function ($q) use ($applyDateFilter) {
+            $q->whereHas('order', function ($o) use ($applyDateFilter) {
+                $o->where('status', '!=', 'cancelled');
+                $applyDateFilter($o);
+            });
+        }])->get()->map(function ($cat) {
+            $revenue = 0;
+            foreach ($cat->products as $product) {
+                foreach ($product->orderDetails as $detail) {
+                    $revenue += ($detail->price * $detail->quantity);
+                }
+            }
+            return [
+                'name'    => $cat->name,
+                'revenue' => (float) $revenue,
+            ];
+        })->sortByDesc('revenue')->values();
+
+        $categoryChartData = [
+            'labels'   => $categoryStats->pluck('name')->values(),
+            'revenues' => $categoryStats->pluck('revenue')->values(),
+        ];
+
+        // 3. Theo Sản Phẩm
+        $topProducts = Product::with(['orderDetails' => function ($q) use ($applyDateFilter) {
+            $q->whereHas('order', function ($o) use ($applyDateFilter) {
+                $o->where('status', '!=', 'cancelled');
+                $applyDateFilter($o);
+            });
+        }])->get()->map(function ($product) {
+            $quantitySold = (int) $product->orderDetails->sum('quantity');
+            $totalRev     = (float) $product->orderDetails->sum(fn ($d) => $d->price * $d->quantity);
+            return [
+                'name'          => $product->name,
+                'quantity_sold' => $quantitySold,
+                'total_revenue' => $totalRev,
+            ];
+        })->filter(fn ($i) => $i['quantity_sold'] > 0)
+          ->sortByDesc('total_revenue')
+          ->take(5)
+          ->values();
+
+        $productChartData = [
+            'labels'   => $topProducts->pluck('name')->values(),
+            'revenues' => $topProducts->pluck('total_revenue')->values(),
+            'sold'     => $topProducts->pluck('quantity_sold')->values(),
+        ];
+
+        // 4. Theo Khách Hàng
+        $topCustomers = User::with(['orders' => function ($q) use ($applyDateFilter) {
+            $q->where('status', '!=', 'cancelled');
+            $applyDateFilter($q);
+        }])->get()->map(function ($user) {
+            return [
+                'name'        => $user->name,
+                'order_count' => (int) $user->orders->count(),
+                'total_spent' => (float) $user->orders->sum('total_price'),
+            ];
+        })->filter(fn ($c) => $c['order_count'] > 0)
+          ->sortByDesc('total_spent')
+          ->take(5)
+          ->values();
+
+        $customerChartData = [
+            'labels' => $topCustomers->pluck('name')->values(),
+            'spent'  => $topCustomers->pluck('total_spent')->values(),
+            'orders' => $topCustomers->pluck('order_count')->values(),
+        ];
+
+        return view('admin.revenue', compact(
+            'fromDateInput',
+            'toDateInput',
+            'completedRevenue',
+            'allActiveRevenue',
+            'totalOrders',
+            'dailyChartData',
+            'categoryChartData',
+            'productChartData',
+            'customerChartData'
         ));
     }
 }

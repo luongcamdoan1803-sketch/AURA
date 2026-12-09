@@ -160,6 +160,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     // 1. Dashboard & Thống kê doanh thu theo nhiều tiêu chí (Loại sp, sp, khách hàng)
     Route::get('/', [DashboardController::class, 'index'])->name('index');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/revenue', [DashboardController::class, 'revenue'])->name('revenue');
 
     // 2. Quản lý Sản phẩm Hoa (CRUD đầy đủ)
     Route::resource('products', AdminProductController::class);
