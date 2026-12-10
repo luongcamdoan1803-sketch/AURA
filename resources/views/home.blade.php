@@ -6,39 +6,68 @@
 
     <div class="container">
 
-        <!-- 1. HERO BANNER -->
-        <div class="aura-full-banner">
+               <!-- 1. HERO BANNER (có thể nhiều banner → tự chạy slider) -->
+        @php
+            $homeBanners = \App\Models\SiteBanner::forHome();
+        @endphp
+        <div class="aura-banner-slider" id="auraBannerSlider">
 
-            <div class="aura-banner-overlay"></div>
+            @foreach($homeBanners as $banner)
+                <div class="aura-full-banner {{ $loop->first ? 'is-active' : '' }}"
+                    style="background-image: url('{{ $banner->image_url }}');">
 
-            <div class="aura-banner-content">
+                    <div class="aura-banner-overlay"></div>
 
-                <div class="aura-banner-line"></div>
+                    <div class="aura-banner-content">
 
-                <p class="aura-banner-small">
-                    WELCOME TO
-                </p>
+                        <div class="aura-banner-line"></div>
 
-                <h1>
-                    AURA FLORIST
-                </h1>
+                        @if($banner->small_text)
+                            <p class="aura-banner-small">
+                                {{ $banner->small_text }}
+                            </p>
+                        @endif
 
-                <p class="aura-banner-message">
-                    Nơi những đóa hoa kể chuyện yêu thương
-                </p>
+                        <h1>
+                            {{ $banner->title }}
+                        </h1>
 
-                <p class="aura-banner-description">
-                    Những thiết kế hoa tinh tế, được tạo nên
-                    để lưu giữ những khoảnh khắc đẹp và gửi trao
-                    những cảm xúc chân thành.
-                </p>
+                        @if($banner->message)
+                            <p class="aura-banner-message">
+                                {{ $banner->message }}
+                            </p>
+                        @endif
 
-                <a href="{{ route('products.all') }}" class="hero-btn">
-                    KHÁM PHÁ BỘ SƯU TẬP
-                    <i class="bi bi-arrow-right ms-2"></i>
-                </a>
+                        @if($banner->description)
+                            <p class="aura-banner-description">
+                                {{ $banner->description }}
+                            </p>
+                        @endif
 
-            </div>
+                        <a href="{{ $banner->button_link ?: route('products.all') }}" class="hero-btn">
+                            {{ $banner->button_text }}
+                            <i class="bi bi-arrow-right ms-2"></i>
+                        </a>
+
+                    </div>
+
+                </div>
+            @endforeach
+
+            @if($homeBanners->count() > 1)
+                <button type="button" class="aura-slider-arrow aura-slider-prev" aria-label="Banner trước">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+                <button type="button" class="aura-slider-arrow aura-slider-next" aria-label="Banner sau">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+                <div class="aura-slider-dots">
+                    @foreach($homeBanners as $banner)
+                        <button type="button" class="aura-slider-dot {{ $loop->first ? 'is-active' : '' }}"
+                            aria-label="Banner {{ $loop->iteration }}"></button>
+                    @endforeach
+                </div>
+            @endif
 
         </div>
         <!-- 2. THÔNG ĐIỆP / GIỚI THIỆU SHOP -->
@@ -496,3 +525,44 @@
     </div>
 
 @endsection
+@push('scripts')
+    <script>
+        (function () {
+            const slider = document.getElementById('auraBannerSlider');
+            if (!slider) return;
+
+            const slides = slider.querySelectorAll('.aura-full-banner');
+            if (slides.length < 2) return;
+
+            const dots = slider.querySelectorAll('.aura-slider-dot');
+            let current = 0;
+            let timer = null;
+
+            function show(index) {
+                current = (index + slides.length) % slides.length;
+                slides.forEach(function (s, i) { s.classList.toggle('is-active', i === current); });
+                dots.forEach(function (d, i) { d.classList.toggle('is-active', i === current); });
+            }
+
+            function start() {
+                stop();
+                timer = setInterval(function () { show(current + 1); }, 6000);
+            }
+
+            function stop() {
+                if (timer) { clearInterval(timer); timer = null; }
+            }
+
+            slider.querySelector('.aura-slider-prev').addEventListener('click', function () { show(current - 1); start(); });
+            slider.querySelector('.aura-slider-next').addEventListener('click', function () { show(current + 1); start(); });
+            dots.forEach(function (d, i) {
+                d.addEventListener('click', function () { show(i); start(); });
+            });
+
+            slider.addEventListener('mouseenter', stop);
+            slider.addEventListener('mouseleave', start);
+
+            start();
+        })();
+    </script>
+@endpush

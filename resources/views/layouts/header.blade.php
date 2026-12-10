@@ -4,9 +4,8 @@
         <!-- Logo -->
         <div class="logo">
             <a href="{{ url('/') }}" class="text-decoration-none">
-                <img src="{{ asset('images/Logo.png') }}"
-                     alt="AURA FLORIST"
-                     style="height: 100px; width: auto; object-fit: contain;">
+                <img src="{{ asset('images/Logo.png') }}" alt="AURA FLORIST"
+                    style="height: 100px; width: auto; object-fit: contain;">
             </a>
         </div>
         <!-- Thanh tìm kiếm -->
@@ -52,9 +51,11 @@
                             Tài khoản của tôi
                         </a>
                         <!-- Đơn hàng -->
-                        <a href="{{ route('orders') }}" class="d-block text-decoration-none text-dark px-3 py-2">
-                            Đơn hàng của tôi
-                        </a>
+                        @if(Auth::user()->role != 1)
+                            <a href="{{ route('orders') }}" class="d-block text-decoration-none text-dark px-3 py-2">
+                                Đơn hàng của tôi
+                            </a>
+                        @endif
                         <!-- Admin -->
                         @if(Auth::user()->role == 1)
                             <a href="{{ route('admin.dashboard') }}" class="d-block text-decoration-none text-danger px-3 py-2">

@@ -140,8 +140,20 @@
                     <i class="fa-solid fa-folder-tree"></i>
                     <span>Danh mục Hoa</span>
                 </a>
-
+                <span class="admin-nav-heading">Nội dung Website</span>
+                <a href="{{ route('admin.content.index') }}"
+                    class="admin-nav-link {{ request()->routeIs('admin.content.*') ? 'active' : '' }}">
+                    <i class="fa-solid fa-pen-ruler"></i>
+                    <span>Quản lý nội dung</span>
+                    @php
+                        $newContactCount = \App\Models\ContactMessage::whereNull('contacted_at')->count();
+                    @endphp
+                    @if($newContactCount > 0)
+                        <span class="badge bg-danger ms-auto rounded-pill">{{ $newContactCount }}</span>
+                    @endif
+                </a>
                 <span class="admin-nav-heading">Người dùng & Hệ thống</span>
+
                 <a href="{{ route('admin.users.index') }}"
                     class="admin-nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
                     <i class="fa-solid fa-users"></i>

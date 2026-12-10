@@ -20,7 +20,7 @@ use App\Http\Controllers\Admin\AdminProductController;
 use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminUserController;
-
+use App\Http\Controllers\Admin\AdminContentController;
 /* Trang chủ */
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
@@ -143,17 +143,7 @@ Route::get('/contact', function () {
     return view('contact');
 })->name('contact.index');
 
-Route::post('/contact/send', function (Request $request) {
-    $request->validate([
-        'name' => 'required',
-        'email' => 'required|email',
-        'phone' => 'nullable',
-        'support_type' => 'nullable',
-        'message' => 'required',
-    ]);
-
-    return view('contact-success');
-})->name('contact.send');
+Route::post('/contact/send', [ContactController::class, 'send'])->middleware('auth')->name('contact.send');
 
 /* ==================== KHU VỰC QUẢN TRỊ ADMIN ==================== */
 Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(function () {
@@ -173,11 +163,22 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::get('orders/{id}', [AdminOrderController::class, 'show'])->name('orders.show');
     Route::patch('orders/{id}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.updateStatus');
 
+    
     // 5. Quản lý Khách hàng & Tài khoản
     Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
     Route::patch('users/{id}/role', [AdminUserController::class, 'toggleRole'])->name('users.toggleRole');
     Route::delete('users/{id}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+
+    // 6. Quản lý Nội dung (Banner trang chủ + Lời nhắn liên hệ của khách)
+    Route::get('content', [AdminContentController::class, 'index'])->name('content.index');
+    Route::post('content/banners', [AdminContentController::class, 'storeBanner'])->name('content.banners.store');
+    Route::put('content/banners/{id}', [AdminContentController::class, 'updateBanner'])->name('content.banners.update');
+    Route::patch('content/banners/{id}/toggle', [AdminContentController::class, 'toggleBanner'])->name('content.banners.toggle');
+    Route::delete('content/banners/{id}', [AdminContentController::class, 'destroyBanner'])->name('content.banners.destroy');
+    Route::patch('content/messages/{id}/contacted', [AdminContentController::class, 'markContacted'])->name('content.messages.contacted');
+    Route::delete('content/messages/{id}', [AdminContentController::class, 'destroyMessage'])->name('content.messages.destroy');
 });
+
 
 Route::get('/faq', function () {
     return view('faq');

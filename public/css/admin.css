@@ -495,3 +495,59 @@ body.admin-body td {
         margin-left: 0;
     }
 }
+
+/* ================= QUẢN LÝ NỘI DUNG ================= */
+
+.aura-tabs {
+    border-bottom: 1px solid var(--aura-border);
+    gap: 6px;
+}
+
+.aura-tabs .nav-link {
+    color: var(--aura-primary);
+    font-weight: 600;
+    border: 1px solid transparent;
+    border-radius: 10px 10px 0 0;
+}
+
+.aura-tabs .nav-link:hover {
+    color: var(--aura-primary-dark);
+    background-color: var(--aura-section);
+}
+
+.aura-tabs .nav-link.active {
+    color: var(--aura-primary-dark);
+    background-color: var(--aura-section);
+    border-color: var(--aura-border);
+    border-bottom-color: var(--aura-section);
+}
+
+.banner-thumb {
+    width: 150px;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--aura-border);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.banner-form-preview {
+    width: 100%;
+    max-height: 180px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--aura-border);
+}
+
+.status-hidden {
+    background-color: var(--aura-section);
+    color: var(--aura-text-muted);
+}
+
+.message-text-box {
+    background-color: var(--aura-bg);
+    border: 1px solid var(--aura-border);
+    border-radius: 10px;
+    padding: 1rem;
+    line-height: 1.6;
+}

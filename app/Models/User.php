@@ -29,6 +29,19 @@ class User extends Authenticatable
     public function reviews()
     {
         return $this->hasMany(Review::class);
+        
+    }
+        /**
+     * Khi xóa tài khoản thì xóa luôn toàn bộ bình luận & đánh giá của tài khoản đó.
+     * (Xóa từng bản ghi để điểm sao trung bình của sản phẩm được tính lại.)
+     */
+    protected static function booted()
+    {
+        static::deleting(function ($user) {
+            foreach ($user->reviews()->get() as $review) {
+                $review->delete();
+            }
+        });
     }
 
     public function orders()
