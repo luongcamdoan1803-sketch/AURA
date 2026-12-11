@@ -76,7 +76,7 @@ Route::post('/register', function () {
     $data = request()->validate([
         'name' => 'required|string|max:255',
         'email' => 'required|email|max:255|unique:users,email',
-        'phone' => 'nullable|string|max:20',
+        'phone' => ['nullable', 'regex:/^[0-9]{10}$/'],
         'password' => 'required|min:6|confirmed',
     ], [
         'name.required' => 'Vui lòng nhập họ và tên.',
@@ -219,11 +219,7 @@ Route::put('/account/update', function () {
             'email',
             Rule::unique('users', 'email')->ignore($user->id)
         ],
-        'phone' => [
-            'nullable',
-            'string',
-            'max:20'
-        ],
+        'phone' => ['nullable', 'regex:/^[0-9]{10}$/'],
     ], [
         'name.required' => 'Vui lòng nhập họ và tên.',
         'email.required' => 'Vui lòng nhập email.',

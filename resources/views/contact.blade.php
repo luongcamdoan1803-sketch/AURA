@@ -227,7 +227,10 @@
                                             Số điện thoại
                                         </label>
                                         <input type="text" id="phone" name="phone" placeholder="Nhập số điện thoại"
-                                            value="{{ old('phone', Auth::user()->phone ?? '') }}">
+                                            value="{{ old('phone', Auth::user()->phone ?? '') }}" inputmode="numeric"
+                                            maxlength="10" pattern="[0-9]{10}"
+                                            oninvalid="this.setCustomValidity('Số điện thoại phải gồm đúng 10 chữ số.')"
+                                            oninput="this.setCustomValidity(''); this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)">
                                     </div>
                                 </div>
                                 <!-- Chủ đề -->

@@ -74,7 +74,7 @@ class CheckoutController extends Controller
     {
         $data = $request->validate([
             'shipping_name'    => 'required|string|min:2|max:255',
-            'shipping_phone'   => ['required', 'regex:/^(0|\+84)[3-9][0-9]{8}$/'],
+            'shipping_phone' => ['required', 'regex:/^[0-9]{10}$/'],
             'shipping_address' => 'required|string|min:10|max:500',
             'note'             => 'nullable|string|max:255',
             'payment_method'   => 'required|in:COD,VietQR',

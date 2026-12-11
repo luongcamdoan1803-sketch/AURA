@@ -16,6 +16,7 @@
             margin: 0;
             padding: 0;
         }
+
         .alert-error {
             position: relative;
             z-index: 2;
@@ -27,6 +28,7 @@
             border-radius: 8px;
             font-size: 14px;
         }
+
         .auth-logo-wrap {
             position: relative;
             z-index: 2;
@@ -34,10 +36,12 @@
             margin-top: -6px;
             margin-bottom: -4px;
         }
+
         .auth-logo-wrap a {
             display: inline-block;
             line-height: 0;
         }
+
         .auth-logo-wrap img {
             height: 88px;
             width: auto;
@@ -45,6 +49,7 @@
             display: block;
             margin: 0 auto;
         }
+
         .auth-top-ornament {
             margin-bottom: 6px !important;
         }
@@ -93,15 +98,8 @@
                     </label>
                     <div class="auth-input-box">
                         <i class="bi bi-person left-icon"></i>
-                        <input
-                            type="text"
-                            id="name"
-                            name="name"
-                            value="{{ old('name') }}"
-                            placeholder="Nhập họ và tên của bạn..."
-                            required
-                            autofocus
-                        >
+                        <input type="text" id="name" name="name" value="{{ old('name') }}"
+                            placeholder="Nhập họ và tên của bạn..." required autofocus>
                     </div>
                     @error('name')
                         <div class="form-error">
@@ -117,14 +115,8 @@
                     </label>
                     <div class="auth-input-box">
                         <i class="bi bi-envelope left-icon"></i>
-                        <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            value="{{ old('email') }}"
-                            placeholder="Nhập email của bạn..."
-                            required
-                        >
+                        <input type="email" id="email" name="email" value="{{ old('email') }}"
+                            placeholder="Nhập email của bạn..." required>
                     </div>
                     @error('email')
                         <div class="form-error">
@@ -140,13 +132,10 @@
                     </label>
                     <div class="auth-input-box">
                         <i class="bi bi-telephone left-icon"></i>
-                        <input
-                            type="text"
-                            id="phone"
-                            name="phone"
-                            value="{{ old('phone') }}"
-                            placeholder="Nhập số điện thoại..."
-                        >
+                        <input type="text" id="phone" name="phone" value="{{ old('phone') }}"
+                            placeholder="Nhập số điện thoại..." inputmode="numeric" maxlength="10" pattern="[0-9]{10}"
+                            oninvalid="this.setCustomValidity('Số điện thoại phải gồm đúng 10 chữ số.')"
+                            oninput="this.setCustomValidity(''); this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)">
                     </div>
                     @error('phone')
                         <div class="form-error">
@@ -162,14 +151,9 @@
                     </label>
                     <div class="auth-input-box">
                         <i class="bi bi-lock left-icon"></i>
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            placeholder="Nhập mật khẩu..."
-                            required
-                        >
-                        <button type="button" class="auth-eye-btn" onclick="toggleRegPwd('password', 'eyeIcon1')" title="Hiện/Ẩn mật khẩu">
+                        <input type="password" id="password" name="password" placeholder="Nhập mật khẩu..." required>
+                        <button type="button" class="auth-eye-btn" onclick="toggleRegPwd('password', 'eyeIcon1')"
+                            title="Hiện/Ẩn mật khẩu">
                             <i class="bi bi-eye" id="eyeIcon1"></i>
                         </button>
                     </div>
@@ -187,14 +171,10 @@
                     </label>
                     <div class="auth-input-box">
                         <i class="bi bi-shield-lock left-icon"></i>
-                        <input
-                            type="password"
-                            id="password_confirmation"
-                            name="password_confirmation"
-                            placeholder="Nhập lại mật khẩu..."
-                            required
-                        >
-                        <button type="button" class="auth-eye-btn" onclick="toggleRegPwd('password_confirmation', 'eyeIcon2')" title="Hiện/Ẩn mật khẩu">
+                        <input type="password" id="password_confirmation" name="password_confirmation"
+                            placeholder="Nhập lại mật khẩu..." required>
+                        <button type="button" class="auth-eye-btn"
+                            onclick="toggleRegPwd('password_confirmation', 'eyeIcon2')" title="Hiện/Ẩn mật khẩu">
                             <i class="bi bi-eye" id="eyeIcon2"></i>
                         </button>
                     </div>

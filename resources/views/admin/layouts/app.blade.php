@@ -192,7 +192,8 @@
                     <div class="d-none d-md-block">
                         <span class="text-muted small">Khu vực quản trị nội bộ</span>
                         <h6 class="mb-0 fw-bold" style="color: var(--aura-primary-dark);">
-                            @yield('header_title', 'Hệ thống Quản Trị AURA Florist')</h6>
+                            @yield('header_title', 'Hệ thống Quản Trị AURA Florist')
+                        </h6>
                     </div>
                 </div>
 
@@ -234,10 +235,11 @@
             <main class="admin-content">
                 <!-- THÔNG BÁO FLASH SESSION -->
                 @if(session('success'))
-                    <div class="alert alert-aura-success alert-dismissible fade show p-3 mb-4 d-flex align-items-center gap-2"
-                        role="alert">
+                    <div class="alert alert-success d-flex align-items-center gap-3 rounded-3 mb-4"
+                        style="background: #E2F5E9; border: 1px solid #86C99B; color: #176B38; padding: 16px 20px; font-size: 16px; font-weight: 600;">
                         <i class="fa-solid fa-circle-check fs-5"></i>
-                        <div>{{ session('success') }}</div>
+                        <span>{{ session('success') }}</span>
+
                         <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                 @endif
